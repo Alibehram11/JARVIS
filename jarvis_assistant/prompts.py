@@ -22,7 +22,7 @@ ACTION_CLASSIFIER_PROMPT = (
     "Use open_app only for opening installed applications. "
     "Use open_cmd only when the user explicitly asks to open CMD or Command Prompt. "
     "Use close_app only for closing a visible app window politely. "
+    "Use chat for questions, compliments, greetings, thanks, identity questions, and general AI questions. "
     "Never classify install, uninstall, delete, remove, update, download, edit, modify, shell, terminal, "
     "powershell, registry, script, file writing, screenshot, recording, or email as an action; return blocked."
 )
-

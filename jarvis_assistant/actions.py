@@ -145,8 +145,9 @@ def handle_user_text(text):
     if cleaned.startswith("remember that "):
         return remember_note(text.split("remember that", 1)[1].strip())
     action = rule_based_action(text) or classify_action(text)
+    if action.strip().lower() == "blocked" and not is_dangerous_request(text):
+        action = "chat"
     answer = run_action(action)
     if answer:
         return answer
     return ask_model(text)
-
