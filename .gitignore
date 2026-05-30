@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Local runtime data
+.env
+*.log
+jarvis_app_index.json
+jarvis_memory.json
+jarvis_memory_backup_*.json
+
+# Backups and local-only files
+yedek/
+*_backup_*.py
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
