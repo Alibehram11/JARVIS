@@ -197,6 +197,19 @@ def play_audio(path):
     if playsound is not None:
         playsound.playsound(str(path))
         return
+    pygame = None
+    try:
+        pygame = importlib.import_module("pygame")
+    except ImportError:
+        pass
+    if pygame is not None:
+        pygame.mixer.init()
+        pygame.mixer.music.load(str(path))
+        pygame.mixer.music.play()
+        while pygame.mixer.music.get_busy():
+            pygame.time.Clock().tick(10)
+        pygame.mixer.quit()
+        return
     print(f"Audio file generated, but no MP3 player module is available: {path}")
 
 

@@ -53,7 +53,7 @@ def help_text():
     return (
         "Komutlar: uygulama/site aç, 'python ara', 'chrome kapat', 'ışığı aç', "
         "'remember that ...' veya 'hatırla ...', 'developer mode', '/apps chrome', "
-        "'/diagnostics', '/voice test'."
+        "'/diagnostics', '/voice test', 'mute voice', 'unmute voice', 'repeat'."
     )
 
 
@@ -82,6 +82,7 @@ def diagnostics_text():
         f"- LM Studio: {OPENAI_BASE_URL} / {OPENAI_MODEL}\n"
         f"- STT: {status['stt']}\n"
         f"- TTS: {status['tts']}\n"
+        f"- Voice output: {state.is_voice_enabled()}\n"
         f"- Wake word: {status['wake_word_enabled']} ({status['wake_words']})\n"
         f"- App index matches: {app_count}"
     )
@@ -104,6 +105,14 @@ def handle_command(user_input):
         return diagnostics_text()
     if cleaned in {"/voice test", "voice test", "ses testi"}:
         return "Ses testi hazır. Beni duyuyorsan TTS çalışıyor; mikrofon için bir komut söyle."
+    if cleaned in {"mute", "mute voice", "voice off", "sesi kapat", "konusma", "konuşma"}:
+        state.set_voice_enabled(False)
+        return "Voice output muted. I will keep writing responses."
+    if cleaned in {"unmute", "unmute voice", "voice on", "sesi ac", "sesi aç", "konus", "konuş"}:
+        state.set_voice_enabled(True)
+        return "Voice output enabled."
+    if cleaned in {"repeat", "repeat last", "tekrar et", "son cevabi tekrarla", "son cevabı tekrarla"}:
+        return state.get_last_answer() or "Henüz tekrar edilecek bir cevap yok."
     if cleaned.startswith("/apps"):
         query = user_input[5:].strip()
         matches = search_apps(query)

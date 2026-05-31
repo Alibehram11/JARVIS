@@ -5,6 +5,7 @@ import time
 from .stt_whisper import OfflineWhisperRecognizer
 from .tts_piper import CompositeSpeaker, EdgeTTSSpeaker, PiperSpeaker, SystemSpeaker
 from .vad import audio_has_voice
+from .. import state
 from ..config import ALLOW_SYSTEM_TTS_FALLBACK, LISTEN_PHRASE_SECONDS, TTS_PROVIDER, WAKE_WORD_ENABLED, WAKE_WORD_PHRASES
 from ..text_utils import clean_assistant_output, normalize_text
 
@@ -53,7 +54,7 @@ def speech_status():
 
 def speak(text, language="tr"):
     global LAST_SPOKEN, LAST_SPOKEN_AT
-    if TTS_ENGINE is None:
+    if TTS_ENGINE is None or not state.is_voice_enabled():
         return
     TTS_ENGINE.speak(str(text), language=language)
     LAST_SPOKEN = normalize_text(text)
@@ -65,6 +66,7 @@ def say(text, language="tr"):
     clean_text = clean_assistant_output(text)
     safe_text = clean_text.encode(output_encoding, errors="replace").decode(output_encoding)
     print(f"Jarvis: {safe_text}")
+    state.set_last_answer(safe_text)
     speak(safe_text, language=language)
 
 

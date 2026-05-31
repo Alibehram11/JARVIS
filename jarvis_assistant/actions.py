@@ -91,8 +91,7 @@ def open_application(name):
     app = find_application(name)
     if not app:
         return f"Güvenli listede {name} adlı bir uygulama bulamadım."
-    path = app["path"]
-    os.startfile(path)
+    os.startfile(app["path"])
     return f"{app['name']} açılıyor."
 
 
@@ -225,7 +224,7 @@ def room_rule(cleaned):
     on_words = {"ac", "aç", "yak", "on"}
     off_words = {"kapat", "sondur", "off"}
     words = set(cleaned.split())
-    has_light = any(word.startswith(("isik", "lamba", "light")) for word in words)
+    has_light = any(word.startswith(("isik", "isig", "lamba", "light")) for word in words)
     has_fan = any(word.startswith(("fan", "vantilator")) for word in words)
     if has_light:
         if words & on_words or "turn on" in cleaned:

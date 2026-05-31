@@ -19,6 +19,8 @@ Jarvis is a Windows terminal voice assistant. It uses LM Studio on `localhost` f
 - Explicit memory only with simple sensitive-value redaction.
 - `/diagnostics` for LM Studio, STT, TTS, wake, and app index status.
 - `/voice test` for quick speech output checking.
+- `mute voice` / `unmute voice` to silence or restore spoken responses without leaving Jarvis.
+- `repeat` / `tekrar et` to repeat the last Jarvis response.
 - Smart-room scaffold for future light/fan/scene control without live device calls.
 
 ## Safety
@@ -99,3 +101,6 @@ start_jarvis_agent.bat
 - `/apps chrome` - list matching indexed apps in type mode.
 - `/diagnostics` - show local system status.
 - `/voice test` - test voice output.
+- `mute voice` - stop speaking and keep terminal responses.
+- `unmute voice` - turn speech back on.
+- `repeat` or `tekrar et` - repeat the last response.
