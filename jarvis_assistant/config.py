@@ -1,9 +1,11 @@
+import json
 from pathlib import Path
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 MEMORY_FILE = BASE_DIR / "jarvis_memory.json"
 APP_INDEX_FILE = BASE_DIR / "jarvis_app_index.json"
+CONFIG_FILE = BASE_DIR / "jarvis_config.json"
 
 OPENAI_API_KEY = "lm-studio"
 OPENAI_BASE_URL = "http://localhost:1234/v1"
@@ -11,9 +13,76 @@ OPENAI_MODEL = "google/gemma-3-4b"
 MAX_OUTPUT_TOKENS = 150
 MAX_MEMORY_ITEMS = 30
 
-SPEECH_LANGUAGES = ["en-US", "tr-TR"]
+SPEECH_LANGUAGES = ["tr-TR", "en-US"]
 LISTEN_PHRASE_SECONDS = 12
 TTS_MODE = "auto"
+DEFAULT_RESPONSE_LANGUAGE = "tr"
+CONTEXT_TURNS = 6
+
+OFFLINE_STT_MODEL_PATH = BASE_DIR / "models" / "faster-whisper-small"
+OFFLINE_STT_LANGUAGE = "tr"
+OFFLINE_STT_DEVICE = "cpu"
+OFFLINE_STT_COMPUTE_TYPE = "int8"
+
+PIPER_EXE_PATH = BASE_DIR / "tools" / "piper" / "piper.exe"
+PIPER_VOICE_MODEL = BASE_DIR / "voices" / "tr_TR-fahrettin-medium.onnx"
+PIPER_VOICE_CONFIG = BASE_DIR / "voices" / "tr_TR-fahrettin-medium.onnx.json"
+PIPER_LENGTH_SCALE = 1.0
+PIPER_VOLUME = 1.0
+ALLOW_SYSTEM_TTS_FALLBACK = True
+
+WAKE_WORD_ENABLED = False
+WAKE_WORD_PHRASES = ["hey jarvis", "jarvis"]
+
+HOME_CONTROL_ENABLED = False
+HOME_ASSISTANT_URL = ""
+HOME_ASSISTANT_TOKEN = ""
+HOME_ASSISTANT_ENTITIES = {
+    "light": "",
+    "fan": "",
+}
+
+
+def _load_user_config():
+    if not CONFIG_FILE.exists():
+        return {}
+    try:
+        data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _path_setting(settings, key, default):
+    value = settings.get(key)
+    if not value:
+        return default
+    path = Path(str(value)).expanduser()
+    return path if path.is_absolute() else BASE_DIR / path
+
+
+_USER_CONFIG = _load_user_config()
+
+DEFAULT_RESPONSE_LANGUAGE = str(_USER_CONFIG.get("default_response_language", DEFAULT_RESPONSE_LANGUAGE))
+LISTEN_PHRASE_SECONDS = int(_USER_CONFIG.get("listen_phrase_seconds", LISTEN_PHRASE_SECONDS))
+OFFLINE_STT_MODEL_PATH = _path_setting(_USER_CONFIG, "offline_stt_model_path", OFFLINE_STT_MODEL_PATH)
+OFFLINE_STT_LANGUAGE = str(_USER_CONFIG.get("offline_stt_language", OFFLINE_STT_LANGUAGE))
+OFFLINE_STT_DEVICE = str(_USER_CONFIG.get("offline_stt_device", OFFLINE_STT_DEVICE))
+OFFLINE_STT_COMPUTE_TYPE = str(_USER_CONFIG.get("offline_stt_compute_type", OFFLINE_STT_COMPUTE_TYPE))
+PIPER_EXE_PATH = _path_setting(_USER_CONFIG, "piper_exe_path", PIPER_EXE_PATH)
+PIPER_VOICE_MODEL = _path_setting(_USER_CONFIG, "piper_voice_model", PIPER_VOICE_MODEL)
+PIPER_VOICE_CONFIG = _path_setting(_USER_CONFIG, "piper_voice_config", PIPER_VOICE_CONFIG)
+PIPER_LENGTH_SCALE = float(_USER_CONFIG.get("piper_length_scale", PIPER_LENGTH_SCALE))
+PIPER_VOLUME = float(_USER_CONFIG.get("piper_volume", PIPER_VOLUME))
+ALLOW_SYSTEM_TTS_FALLBACK = bool(_USER_CONFIG.get("allow_system_tts_fallback", ALLOW_SYSTEM_TTS_FALLBACK))
+WAKE_WORD_ENABLED = bool(_USER_CONFIG.get("wake_word_enabled", WAKE_WORD_ENABLED))
+HOME_CONTROL_ENABLED = bool(_USER_CONFIG.get("home_control_enabled", HOME_CONTROL_ENABLED))
+HOME_ASSISTANT_URL = str(_USER_CONFIG.get("home_assistant_url", HOME_ASSISTANT_URL))
+HOME_ASSISTANT_TOKEN = str(_USER_CONFIG.get("home_assistant_token", HOME_ASSISTANT_TOKEN))
+HOME_ASSISTANT_ENTITIES = {
+    **HOME_ASSISTANT_ENTITIES,
+    **(_USER_CONFIG.get("home_assistant_entities") or {}),
+}
 
 KNOWN_SITES = {
     "google": "https://www.google.com/",
@@ -40,4 +109,3 @@ CMD_OPEN_PHRASES = {
     "komut istemi ac",
     "komut istemi aç",
 }
-

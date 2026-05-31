@@ -1,6 +1,13 @@
 import json
+import re
 
 from .config import MAX_MEMORY_ITEMS, MEMORY_FILE
+
+SENSITIVE_PATTERNS = [
+    re.compile(r"\b[\w.+-]+@[\w.-]+\.\w+\b"),
+    re.compile(r"\b(?:sk-|ghp_|github_pat_)[A-Za-z0-9_\-]{12,}\b"),
+    re.compile(r"\b(?:password|şifre|sifre|token|api key|secret)\s*[:=]\s*\S+", re.IGNORECASE),
+]
 
 
 def load_json_list(path):
@@ -28,8 +35,15 @@ def clear_memory():
     save_memory([])
 
 
+def redact_sensitive(text):
+    redacted = str(text)
+    for pattern in SENSITIVE_PATTERNS:
+        redacted = pattern.sub("[redacted]", redacted)
+    return redacted
+
+
 def remember_note(note):
-    note = str(note).strip()
+    note = redact_sensitive(note).strip()
     if not note:
         return "What should I remember?"
     memory = load_memory()
@@ -44,4 +58,3 @@ def memory_context():
     if not memory:
         return "No saved memory yet."
     return "\n".join(f"- {item}" for item in memory[-10:])
-

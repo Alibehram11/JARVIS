@@ -8,7 +8,7 @@ from .actions import handle_user_text, rule_based_action
 from .apps import build_application_index, search_apps
 from .config import OPENAI_BASE_URL, OPENAI_MODEL
 from .memory import clear_memory
-from .speech import init_tts_engine, listen_once, say, set_tts_engine
+from .speech import init_stt_engine, init_tts_engine, listen_once, say, set_stt_engine, set_tts_engine, speech_status
 from .text_utils import normalize_text
 
 
@@ -42,16 +42,18 @@ def choose_best_candidate(candidates):
     if not candidates:
         return ""
     for candidate in candidates:
-        if rule_based_action(candidate):
-            return candidate
-    return candidates[0]
+        text = candidate.get("text", "") if isinstance(candidate, dict) else str(candidate)
+        if rule_based_action(text):
+            return text
+    best = candidates[0]
+    return best.get("text", "") if isinstance(best, dict) else str(best)
 
 
 def help_text():
     return (
-        "Commands: say an app/site to open it, say 'python ara' or 'search for python', "
-        "'chrome kapat' to close a visible window, 'remember that ...' to save a note, "
-        "'developer mode' to show prompts/raw AI/token usage, '/apps chrome' in type mode to list apps."
+        "Komutlar: uygulama/site aç, 'python ara', 'chrome kapat', 'ışığı aç', "
+        "'remember that ...' veya 'hatırla ...', 'developer mode', '/apps chrome', "
+        "'/diagnostics', '/voice test'."
     )
 
 
@@ -62,11 +64,27 @@ def check_lm_studio():
             data = json.loads(response.read().decode("utf-8"))
         models = [item.get("id", "") for item in data.get("data", [])]
         if OPENAI_MODEL in models:
-            say(f"LM Studio connected: {OPENAI_MODEL}")
+            say(f"LM Studio bağlı: {OPENAI_MODEL}")
         else:
-            say("LM Studio is running, but the selected model was not listed.")
+            say("LM Studio çalışıyor, ama seçili model listede görünmedi.")
     except Exception as exc:
-        say(f"LM Studio not ready: {exc}")
+        say(f"LM Studio hazır değil: {exc}")
+
+
+def diagnostics_text():
+    status = speech_status()
+    try:
+        app_count = len(search_apps("", limit=10000))
+    except Exception:
+        app_count = 0
+    return (
+        "Diagnostics:\n"
+        f"- LM Studio: {OPENAI_BASE_URL} / {OPENAI_MODEL}\n"
+        f"- STT: {status['stt']}\n"
+        f"- TTS: {status['tts']}\n"
+        f"- Wake word: {status['wake_word_enabled']} ({status['wake_words']})\n"
+        f"- App index matches: {app_count}"
+    )
 
 
 def handle_command(user_input):
@@ -82,10 +100,14 @@ def handle_command(user_input):
     if cleaned in {"clear memory", "memory clear", "hafizayi temizle", "hafızayı temizle"}:
         clear_memory()
         return "Memory cleared."
+    if cleaned in {"/diagnostics", "diagnostics", "durum", "sistem durumu"}:
+        return diagnostics_text()
+    if cleaned in {"/voice test", "voice test", "ses testi"}:
+        return "Ses testi hazır. Beni duyuyorsan TTS çalışıyor; mikrofon için bir komut söyle."
     if cleaned.startswith("/apps"):
         query = user_input[5:].strip()
         matches = search_apps(query)
-        return "Matching apps: " + (", ".join(matches) if matches else "none found")
+        return "Eşleşen uygulamalar: " + (", ".join(matches) if matches else "bulunamadı")
     return handle_user_text(user_input)
 
 
@@ -93,15 +115,15 @@ def handle_and_say(user_input):
     try:
         say(handle_command(user_input))
     except Exception as exc:
-        say(f"I could not complete that: {exc}")
+        say(f"Bunu tamamlayamadım: {exc}")
 
 
 def voice_loop():
-    say("Ready.")
+    say("Hazırım.")
     print("Listening stays on. Speak when you want something, or say 'type mode' to write.")
     check_lm_studio()
     apps = build_application_index()
-    say(f"Safe app index ready: {len(apps)} apps found.")
+    say(f"Güvenli uygulama listesi hazır: {len(apps)} uygulama bulundu.")
 
     recognizer = sr.Recognizer()
     recognizer.pause_threshold = 2
@@ -117,52 +139,52 @@ def voice_loop():
                     print("No clear speech detected. Continuing to listen...")
                     continue
                 if should_exit(user_input):
-                    say("Goodbye.")
+                    say("Görüşürüz.")
                     break
                 if wants_type_mode(user_input):
                     typed = input("Type to Jarvis: ").strip()
                     if typed:
                         print(f"You typed: {typed}")
                         if should_exit(typed):
-                            say("Goodbye.")
+                            say("Görüşürüz.")
                             break
                         handle_and_say(typed)
                     print("Listening again...")
                     continue
                 if normalize_text(user_input) in {"refresh apps", "uygulamalari yenile", "uygulamaları yenile"}:
                     apps = build_application_index()
-                    say(f"Safe app index refreshed: {len(apps)} apps found.")
+                    say(f"Güvenli uygulama listesi yenilendi: {len(apps)} uygulama bulundu.")
                     continue
                 handle_and_say(user_input)
     except KeyboardInterrupt:
         print()
-        say("Goodbye.")
+        say("Görüşürüz.")
     except Exception as exc:
-        say(f"Microphone error: {exc}")
+        say(f"Mikrofon hatası: {exc}")
         print("Falling back to type mode.")
         typed_loop()
 
 
 def typed_loop():
-    say("Type mode is active. Type /voice to return to listening.")
+    say("Yazı modu açık. Dinlemeye dönmek için /voice yaz.")
     while True:
         try:
             user_input = input("You: ").strip()
         except (EOFError, KeyboardInterrupt):
             print()
-            say("Goodbye.")
+            say("Görüşürüz.")
             break
         if not user_input:
             continue
         if should_exit(user_input):
-            say("Goodbye.")
+            say("Görüşürüz.")
             break
         if normalize_text(user_input) in {"/voice", "voice", "listen", "listening"}:
             voice_loop()
             break
         if normalize_text(user_input) in {"/refresh", "refresh apps"}:
             apps = build_application_index()
-            say(f"Safe app index refreshed: {len(apps)} apps found.")
+            say(f"Güvenli uygulama listesi yenilendi: {len(apps)} uygulama bulundu.")
             continue
         handle_and_say(user_input)
 
@@ -170,6 +192,7 @@ def typed_loop():
 def main(argv=None):
     argv = argv or []
     set_tts_engine(init_tts_engine())
+    set_stt_engine(init_stt_engine())
     if len(argv) > 1 and argv[1].lower() in {"--type", "--text"}:
         typed_loop()
     else:

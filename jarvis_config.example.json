@@ -1,0 +1,22 @@
+{
+  "default_response_language": "tr",
+  "listen_phrase_seconds": 12,
+  "offline_stt_model_path": "models/faster-whisper-small",
+  "offline_stt_language": "tr",
+  "offline_stt_device": "cpu",
+  "offline_stt_compute_type": "int8",
+  "piper_exe_path": "tools/piper/piper.exe",
+  "piper_voice_model": "voices/tr_TR-fahrettin-medium.onnx",
+  "piper_voice_config": "voices/tr_TR-fahrettin-medium.onnx.json",
+  "piper_length_scale": 1.0,
+  "piper_volume": 1.0,
+  "allow_system_tts_fallback": true,
+  "wake_word_enabled": false,
+  "home_control_enabled": false,
+  "home_assistant_url": "",
+  "home_assistant_token": "",
+  "home_assistant_entities": {
+    "light": "",
+    "fan": ""
+  }
+}

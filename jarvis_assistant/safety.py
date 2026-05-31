@@ -23,6 +23,18 @@ DANGEROUS_WORDS = {
     "powershell",
     "terminal",
     "shell",
+    "sil",
+    "kaldir",
+    "kaldır",
+    "yukle",
+    "yükle",
+    "indir",
+    "guncelle",
+    "güncelle",
+    "degistir",
+    "değiştir",
+    "duzenle",
+    "düzenle",
 }
 
 BLOCKED_APPS = {
@@ -47,4 +59,3 @@ BLOCKED_APPS = {
 def is_dangerous_request(text):
     words = set(re.findall(r"[a-z0-9]+", normalize_text(text)))
     return bool(words & DANGEROUS_WORDS)
-

@@ -8,9 +8,13 @@ env/
 # Local runtime data
 .env
 *.log
+jarvis_config.json
 jarvis_app_index.json
 jarvis_memory.json
 jarvis_memory_backup_*.json
+models/
+voices/
+tools/piper/
 
 # Backups and local-only files
 yedek/

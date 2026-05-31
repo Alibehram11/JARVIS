@@ -1,10 +1,14 @@
 from openai import OpenAI, OpenAIError
+from collections import deque
 
 from . import state
-from .config import MAX_OUTPUT_TOKENS, OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_MODEL
+from .config import CONTEXT_TURNS, DEFAULT_RESPONSE_LANGUAGE, MAX_OUTPUT_TOKENS, OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_MODEL
 from .memory import memory_context
 from .prompts import ACTION_CLASSIFIER_PROMPT, ASSISTANT_PROMPT
-from .text_utils import clean_assistant_output
+from .text_utils import clean_assistant_output, looks_turkish
+
+
+CONVERSATION_CONTEXT = deque(maxlen=CONTEXT_TURNS * 2)
 
 
 def lm_client():
@@ -34,10 +38,17 @@ def debug_response(kind, prompt, response):
 
 
 def ask_model(text):
+    language_instruction = (
+        "Answer in Turkish."
+        if looks_turkish(text) or DEFAULT_RESPONSE_LANGUAGE == "tr"
+        else "Answer in English."
+    )
+    recent_context = "\n".join(CONVERSATION_CONTEXT) or "No recent context."
     prompt = (
         f"{ASSISTANT_PROMPT}\n"
         f"Saved memory:\n{memory_context()}\n\n"
-        f"Answer in English.\n"
+        f"Recent context:\n{recent_context}\n\n"
+        f"{language_instruction}\n"
         f"User: {text}"
     )
     try:
@@ -48,15 +59,18 @@ def ask_model(text):
         )
     except OpenAIError as exc:
         state.debug("chat error", str(exc))
-        return "I cannot reach LM Studio right now. Start the local server and try again."
+        return "Şu an LM Studio'ya ulaşamıyorum. Yerel sunucuyu başlatıp tekrar dene."
     debug_response("chat", prompt, response)
-    return clean_assistant_output(response.output_text)
+    answer = clean_assistant_output(response.output_text)
+    CONVERSATION_CONTEXT.append(f"User: {text}")
+    CONVERSATION_CONTEXT.append(f"Assistant: {answer}")
+    return answer
 
 
 def classify_action(text):
     prompt = f"{ACTION_CLASSIFIER_PROMPT}\nUser: {text}"
     try:
-        response = lm_client().responses.create(model=OPENAI_MODEL, input=prompt, max_output_tokens=40)
+        response = lm_client().responses.create(model=OPENAI_MODEL, input=prompt, max_output_tokens=80)
     except OpenAIError as exc:
         state.debug("action error", str(exc))
         return "chat"
