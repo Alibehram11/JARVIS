@@ -3,9 +3,9 @@ import sys
 import time
 
 from .stt_whisper import OfflineWhisperRecognizer
-from .tts_piper import PiperSpeaker, SystemSpeaker
+from .tts_piper import CompositeSpeaker, EdgeTTSSpeaker, PiperSpeaker, SystemSpeaker
 from .vad import audio_has_voice
-from ..config import ALLOW_SYSTEM_TTS_FALLBACK, LISTEN_PHRASE_SECONDS, WAKE_WORD_ENABLED, WAKE_WORD_PHRASES
+from ..config import ALLOW_SYSTEM_TTS_FALLBACK, LISTEN_PHRASE_SECONDS, TTS_PROVIDER, WAKE_WORD_ENABLED, WAKE_WORD_PHRASES
 from ..text_utils import clean_assistant_output, normalize_text
 
 
@@ -16,14 +16,14 @@ LAST_SPOKEN_AT = 0.0
 
 
 def init_tts_engine():
+    edge = EdgeTTSSpeaker()
     piper = PiperSpeaker()
-    if piper.available:
-        return piper
-    if ALLOW_SYSTEM_TTS_FALLBACK:
-        system = SystemSpeaker()
-        if system.available:
-            return system
-    return piper
+    system = SystemSpeaker() if ALLOW_SYSTEM_TTS_FALLBACK else None
+    if TTS_PROVIDER == "piper":
+        return CompositeSpeaker([piper, edge, system])
+    if TTS_PROVIDER == "system":
+        return CompositeSpeaker([system, edge, piper])
+    return CompositeSpeaker([edge, piper, system])
 
 
 def init_stt_engine():

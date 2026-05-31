@@ -4,3 +4,4 @@ PyAudio
 pywin32
 pyttsx3
 faster-whisper
+edge-tts

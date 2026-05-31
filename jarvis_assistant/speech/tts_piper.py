@@ -1,4 +1,5 @@
 import importlib
+import asyncio
 import subprocess
 import tempfile
 import wave
@@ -6,12 +7,77 @@ from array import array
 from pathlib import Path
 
 from ..config import (
+    EDGE_TTS_RATE,
+    EDGE_TTS_VOICE,
+    EDGE_TTS_VOLUME,
     PIPER_EXE_PATH,
     PIPER_LENGTH_SCALE,
     PIPER_VOLUME,
     PIPER_VOICE_CONFIG,
     PIPER_VOICE_MODEL,
 )
+
+
+class CompositeSpeaker:
+    def __init__(self, speakers):
+        self.speakers = [speaker for speaker in speakers if speaker is not None]
+        self.available = any(speaker.available for speaker in self.speakers)
+
+    def status(self):
+        return " | ".join(speaker.status() for speaker in self.speakers) or "missing TTS"
+
+    def speak(self, text, language="tr"):
+        for speaker in self.speakers:
+            if not speaker.available:
+                continue
+            if speaker.speak(text, language=language):
+                return True
+        print("No TTS provider could speak this response.")
+        return False
+
+
+class EdgeTTSSpeaker:
+    def __init__(self):
+        self.edge_tts = None
+        try:
+            self.edge_tts = importlib.import_module("edge_tts")
+        except ImportError:
+            self.edge_tts = None
+        self.available = self.edge_tts is not None
+
+    def status(self):
+        if not self.available:
+            return "missing edge-tts package"
+        return f"ready: Edge Neural voice {EDGE_TTS_VOICE}"
+
+    def speak(self, text, language="tr"):
+        if not self.available:
+            return False
+        mp3_path = ""
+        try:
+            with tempfile.NamedTemporaryFile(delete=False, suffix=".mp3") as temp_audio:
+                mp3_path = temp_audio.name
+            asyncio.run(self._save(text, mp3_path))
+            play_audio(mp3_path)
+            return True
+        except Exception as exc:
+            print(f"Edge TTS failed: {exc}")
+            return False
+        finally:
+            if mp3_path:
+                try:
+                    Path(mp3_path).unlink()
+                except OSError:
+                    pass
+
+    async def _save(self, text, output_path):
+        communicate = self.edge_tts.Communicate(
+            str(text),
+            EDGE_TTS_VOICE,
+            rate=EDGE_TTS_RATE,
+            volume=EDGE_TTS_VOLUME,
+        )
+        await communicate.save(output_path)
 
 
 class PiperSpeaker:
@@ -64,8 +130,10 @@ class PiperSpeaker:
             )
             apply_volume(wav_path, PIPER_VOLUME)
             play_wav(wav_path)
+            return True
         except Exception as exc:
             print(f"Piper TTS failed: {exc}")
+            return False
         finally:
             if wav_path:
                 try:
@@ -107,15 +175,29 @@ class SystemSpeaker:
 
     def speak(self, text, language="tr"):
         if not self.available or self.engine is None:
-            return
+            return False
         try:
             if hasattr(self.engine, "Speak"):
                 self.engine.Speak(str(text))
             else:
                 self.engine.say(str(text))
                 self.engine.runAndWait()
+            return True
         except Exception as exc:
             print(f"System TTS failed: {exc}")
+            return False
+
+
+def play_audio(path):
+    playsound = None
+    try:
+        playsound = importlib.import_module("playsound")
+    except ImportError:
+        pass
+    if playsound is not None:
+        playsound.playsound(str(path))
+        return
+    print(f"Audio file generated, but no MP3 player module is available: {path}")
 
 
 def play_wav(path):

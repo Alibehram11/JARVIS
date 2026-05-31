@@ -7,7 +7,7 @@ Jarvis is a Windows terminal voice assistant. It uses LM Studio on `localhost` f
 - Terminal-first assistant with voice mode and type mode.
 - Turkish and English command understanding; Turkish answers by default.
 - Offline STT path with `faster-whisper` and no automatic model download.
-- Offline Turkish TTS path with Piper; Windows system TTS can be a local fallback.
+- High-quality Turkish TTS with Edge Neural voice; Piper and Windows system TTS stay as fallbacks.
 - Wake phrase setting for `hey jarvis` / `jarvis`.
 - Continuous listening without spoken errors on silence.
 - Basic VAD check to skip empty audio.
@@ -27,9 +27,11 @@ Jarvis can open apps, websites, Google searches, visible windows, and CMD. It bl
 
 Smart-room commands like `ışığı aç` are parsed now, but they only return a setup message until you explicitly configure a future adapter.
 
-## Offline Speech Setup
+## Turkish Voice Setup
 
-Jarvis does not download speech models at startup.
+For the clearest Turkish voice, Jarvis uses `edge-tts` with `tr-TR-AhmetNeural` by default. This sounds much better than the Windows system voice, but it needs internet while speaking.
+
+For a fully offline voice later, put Piper and a Turkish voice model in the paths below. Jarvis does not download speech models at startup.
 
 1. Install Python dependencies:
 
@@ -56,7 +58,7 @@ voices/tr_TR-fahrettin-medium.onnx
 voices/tr_TR-fahrettin-medium.onnx.json
 ```
 
-Copy `jarvis_config.example.json` to `jarvis_config.json` for local settings. `jarvis_config.json`, models, voices, memory, and app indexes are ignored by git.
+Copy `jarvis_config.example.json` to `jarvis_config.json` for local settings. Set `tts_provider` to `edge`, `piper`, or `system`. `jarvis_config.json`, models, voices, memory, and app indexes are ignored by git.
 
 ## LM Studio Setup
 
