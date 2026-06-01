@@ -8,6 +8,7 @@ from .actions import handle_user_text, rule_based_action
 from .apps import build_application_index, search_apps
 from .config import OPENAI_BASE_URL, OPENAI_MODEL
 from .memory import clear_memory
+from .privacy import privacy_report, tracked_files_report
 from .speech import init_stt_engine, init_tts_engine, listen_once, say, set_stt_engine, set_tts_engine, speech_status
 from .text_utils import normalize_text
 
@@ -53,7 +54,8 @@ def help_text():
     return (
         "Komutlar: uygulama/site aç, 'python ara', 'chrome kapat', 'ışığı aç', "
         "'remember that ...' veya 'hatırla ...', 'developer mode', '/apps chrome', "
-        "'/diagnostics', '/voice test', 'mute voice', 'unmute voice', 'repeat'."
+        "'/diagnostics', '/voice test', 'mute voice', 'unmute voice', 'repeat', "
+        "'privacy check', 'tracked files'."
     )
 
 
@@ -113,6 +115,10 @@ def handle_command(user_input):
         return "Voice output enabled."
     if cleaned in {"repeat", "repeat last", "tekrar et", "son cevabi tekrarla", "son cevabı tekrarla"}:
         return state.get_last_answer() or "Henüz tekrar edilecek bir cevap yok."
+    if cleaned in {"privacy check", "privacy scan", "gizlilik kontrol", "gizlilik kontrolu"}:
+        return privacy_report()
+    if cleaned in {"tracked files", "git files", "gidecek dosyalar", "takipli dosyalar"}:
+        return tracked_files_report()
     if cleaned.startswith("/apps"):
         query = user_input[5:].strip()
         matches = search_apps(query)

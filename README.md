@@ -21,6 +21,8 @@ Jarvis is a Windows terminal voice assistant. It uses LM Studio on `localhost` f
 - `/voice test` for quick speech output checking.
 - `mute voice` / `unmute voice` to silence or restore spoken responses without leaving Jarvis.
 - `repeat` / `tekrar et` to repeat the last Jarvis response.
+- `privacy check` to scan tracked files for local-only files and obvious secret values.
+- `tracked files` to list exactly what Git is tracking.
 - Smart-room scaffold for future light/fan/scene control without live device calls.
 
 ## Safety
@@ -104,3 +106,5 @@ start_jarvis_agent.bat
 - `mute voice` - stop speaking and keep terminal responses.
 - `unmute voice` - turn speech back on.
 - `repeat` or `tekrar et` - repeat the last response.
+- `privacy check` - check whether tracked files look safe before pushing.
+- `tracked files` - show the files currently tracked by Git.
