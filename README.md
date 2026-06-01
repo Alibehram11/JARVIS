@@ -1,77 +1,108 @@
-# Jarvis Local Desktop Assistant
+# JARVIS Local Desktop Assistant
 
-Jarvis is a Windows terminal voice assistant. It uses LM Studio on `localhost` for chat and intent routing, and it is prepared for fully offline Turkish speech with faster-whisper and Piper.
+JARVIS is a local-first Windows assistant for voice and typed commands. It uses LM Studio on `localhost` for chat and intent routing, keeps user-controlled memory local, and routes commands through explicit Python actions instead of executing raw AI-generated shell text.
 
-## Features
+## Why It Exists
 
-- Terminal-first assistant with voice mode and type mode.
-- Turkish and English command understanding; Turkish answers by default.
-- Offline STT path with `faster-whisper` and no automatic model download.
-- High-quality Turkish TTS with Edge Neural voice; Piper and Windows system TTS stay as fallbacks.
-- Wake phrase setting for `hey jarvis` / `jarvis`.
-- Continuous listening without spoken errors on silence.
-- Basic VAD check to skip empty audio.
-- Echo filter so Jarvis ignores its own recent spoken output.
-- Three recognition candidates with confidence scores.
-- Turkish and English aliases for open, search, close, help, memory, and room commands.
-- Strict structured action router; the AI never runs shell text.
-- Short chat context for follow-up questions.
-- Explicit memory only with simple sensitive-value redaction.
-- `/diagnostics` for LM Studio, STT, TTS, wake, and app index status.
-- `/voice test` for quick speech output checking.
-- `mute voice` / `unmute voice` to silence or restore spoken responses without leaving Jarvis.
-- `repeat` / `tekrar et` to repeat the last Jarvis response.
+The project explores a practical desktop assistant that can understand Turkish and English commands while keeping risky actions under control. The goal is not only to chat, but to safely help with everyday local tasks such as opening apps, searching the web, checking diagnostics, and remembering explicit notes.
+
+## Core Features
+
+- Voice mode and type mode from the terminal.
+- LM Studio integration through `http://localhost:1234/v1`.
+- Turkish answers by default, with Turkish and English command aliases.
+- Local STT path with `faster-whisper`; models are never downloaded automatically at startup.
+- TTS provider options: Edge Neural voice, Piper, or Windows system voice.
+- Wake phrase support for `hey jarvis` / `jarvis`.
+- VAD check, silence handling, recognition candidates, and echo filtering.
+- Explicit memory commands with simple sensitive-value redaction.
+- `/diagnostics` for LM Studio, STT, TTS, wake phrase, and app index status.
 - `privacy check` to scan tracked files for local-only files and obvious secret values.
-- `tracked files` to list exactly what Git is tracking.
-- Smart-room scaffold for future light/fan/scene control without live device calls.
+- `tracked files` to show exactly what Git is tracking before publishing.
+- Smart-room command scaffold for future light, fan, and scene control without live device calls.
 
-## Safety
+## Safety Model
 
-Jarvis can open apps, websites, Google searches, visible windows, and CMD. It blocks install, uninstall, delete, update, download, edit, modify, registry, PowerShell, scripts, screenshots, recordings, and email actions.
+JARVIS separates understanding from action. The AI can classify intent, but the application only performs actions that are implemented in its own command handlers.
 
-Smart-room commands like `ışığı aç` are parsed now, but they only return a setup message until you explicitly configure a future adapter.
+Allowed action types include:
 
-## Turkish Voice Setup
+- opening known apps
+- opening websites
+- starting Google searches
+- opening visible windows
+- opening CMD
+- showing diagnostics and help
 
-For the clearest Turkish voice, Jarvis uses `edge-tts` with `tr-TR-AhmetNeural` by default. This sounds much better than the Windows system voice, but it needs internet while speaking.
+Blocked action types include:
 
-For a fully offline voice later, put Piper and a Turkish voice model in the paths below. Jarvis does not download speech models at startup.
+- install, uninstall, update, or download actions
+- delete, edit, modify, registry, PowerShell, and script execution
+- screenshots, recordings, and email actions
+- arbitrary shell text returned by the model
 
-1. Install Python dependencies:
+Smart-room commands such as `isigi ac` are parsed, but they only return a setup message until a real adapter is explicitly configured.
+
+## Architecture
+
+```text
+user voice/type input
+        |
+        v
+speech recognition / text input
+        |
+        v
+LM Studio local chat + intent routing
+        |
+        v
+strict Python command router
+        |
+        v
+approved local action or blocked safety response
+```
+
+Local files such as config, models, voices, memory, and app indexes are intentionally ignored by git.
+
+## Requirements
+
+- Windows
+- Python 3.10+
+- LM Studio with a local model loaded
+- Optional: local faster-whisper model for offline STT
+- Optional: Piper executable and Turkish voice model for offline TTS
+
+## Setup
+
+Install Python dependencies:
 
 ```powershell
 python -m pip install -r requirements.txt
 ```
 
-2. Put a local faster-whisper model here, or change the path in `jarvis_config.json`:
+Copy the example config:
+
+```powershell
+copy jarvis_config.example.json jarvis_config.json
+```
+
+Start LM Studio, load a local model such as `google/gemma-3-4b`, and start the local server at:
+
+```text
+http://localhost:1234/v1
+```
+
+For offline speech recognition, place a faster-whisper model at the path configured in `jarvis_config.json`, for example:
 
 ```text
 models/faster-whisper-small
 ```
 
-3. Put Piper here:
+For Piper TTS, place the executable and Turkish voice files at the configured paths, for example:
 
 ```text
 tools/piper/piper.exe
-```
-
-4. Put a Turkish Piper voice here, or change the paths in `jarvis_config.json`:
-
-```text
 voices/tr_TR-fahrettin-medium.onnx
 voices/tr_TR-fahrettin-medium.onnx.json
-```
-
-Copy `jarvis_config.example.json` to `jarvis_config.json` for local settings. Set `tts_provider` to `edge`, `piper`, or `system`. `jarvis_config.json`, models, voices, memory, and app indexes are ignored by git.
-
-## LM Studio Setup
-
-1. Start LM Studio.
-2. Load `google/gemma-3-4b`.
-3. Start the local server at:
-
-```text
-http://localhost:1234/v1
 ```
 
 ## Run
@@ -98,13 +129,33 @@ start_jarvis_agent.bat
 
 - `developer mode` - show prompts, raw AI outputs, and token usage when available.
 - `normal mode` - hide developer details.
-- `remember that ...` or `hatırla ...` - save an explicit memory note.
+- `remember that ...` or `hatirla ...` - save an explicit memory note.
 - `clear memory` - clear saved notes.
 - `/apps chrome` - list matching indexed apps in type mode.
 - `/diagnostics` - show local system status.
 - `/voice test` - test voice output.
-- `mute voice` - stop speaking and keep terminal responses.
+- `mute voice` - stop spoken responses and keep terminal responses.
 - `unmute voice` - turn speech back on.
 - `repeat` or `tekrar et` - repeat the last response.
-- `privacy check` - check whether tracked files look safe before pushing.
-- `tracked files` - show the files currently tracked by Git.
+- `privacy check` - check tracked files before pushing.
+- `tracked files` - show files currently tracked by Git.
+
+## Suggested Demo Checklist
+
+Before recording a demo GIF or video, run:
+
+```powershell
+python .\jarvis.py --type
+```
+
+Then show:
+
+- `/diagnostics`
+- a Turkish command such as `chrome ac`
+- a safe blocked command such as `dosyalari sil`
+- `privacy check`
+- a memory command and `clear memory`
+
+## Project Status
+
+This is an active local assistant prototype. The strongest parts today are local LM Studio routing, bilingual command handling, diagnostics, privacy checks, and explicit safety blocks. The next improvements should be a short demo video/GIF, screenshots, automated tests for the router, and a small architecture image for the README.
