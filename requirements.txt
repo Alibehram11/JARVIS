@@ -1,7 +1,7 @@
 openai
 SpeechRecognition
 PyAudio
-pywin32
+pywin32; platform_system == "Windows"
 pyttsx3
 faster-whisper
 edge-tts

@@ -7,7 +7,9 @@ from . import state
 from .actions import handle_user_text, rule_based_action
 from .apps import build_application_index, search_apps
 from .config import OPENAI_BASE_URL, OPENAI_MODEL
+from .hooks import hooks_report
 from .memory import clear_memory
+from .platform_utils import current_platform
 from .privacy import privacy_report, tracked_files_report
 from .speech import init_stt_engine, init_tts_engine, listen_once, say, set_stt_engine, set_tts_engine, speech_status
 from .text_utils import normalize_text
@@ -82,6 +84,7 @@ def diagnostics_text():
     return (
         "Diagnostics:\n"
         f"- LM Studio: {OPENAI_BASE_URL} / {OPENAI_MODEL}\n"
+        f"- Platform: {current_platform()}\n"
         f"- STT: {status['stt']}\n"
         f"- TTS: {status['tts']}\n"
         f"- Voice output: {state.is_voice_enabled()}\n"
@@ -119,6 +122,8 @@ def handle_command(user_input):
         return privacy_report()
     if cleaned in {"tracked files", "git files", "gidecek dosyalar", "takipli dosyalar"}:
         return tracked_files_report()
+    if cleaned in {"hooks", "/hooks", "hook status", "hook durumu"}:
+        return hooks_report()
     if cleaned.startswith("/apps"):
         query = user_input[5:].strip()
         matches = search_apps(query)

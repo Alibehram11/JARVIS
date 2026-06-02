@@ -1,57 +1,122 @@
 import json
 import os
 import re
+import shlex
 from difflib import SequenceMatcher
 from pathlib import Path
 
 from .config import APP_INDEX_FILE
 from .memory import load_json_list
+from .platform_utils import is_linux, is_windows, launch_command, launch_path
 from .safety import BLOCKED_APPS, DANGEROUS_WORDS
 from .text_utils import normalize_text
 
 
 def safe_search_dirs():
-    dirs = [
-        Path(os.environ.get("APPDATA", "")) / r"Microsoft\Windows\Start Menu\Programs",
-        Path(os.environ.get("PROGRAMDATA", "")) / r"Microsoft\Windows\Start Menu\Programs",
-        Path(os.environ.get("USERPROFILE", "")) / "Desktop",
-        Path(os.environ.get("PUBLIC", r"C:\Users\Public")) / "Desktop",
-        Path(os.environ.get("LOCALAPPDATA", "")) / "Programs",
-        Path(os.environ.get("ProgramFiles", r"C:\Program Files")),
-        Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")),
-    ]
+    if is_linux():
+        dirs = [
+            Path.home() / ".local/share/applications",
+            Path("/usr/share/applications"),
+            Path("/usr/local/share/applications"),
+            Path.home() / "Desktop",
+        ]
+    elif is_windows():
+        dirs = [
+            Path(os.environ.get("APPDATA", "")) / r"Microsoft\Windows\Start Menu\Programs",
+            Path(os.environ.get("PROGRAMDATA", "")) / r"Microsoft\Windows\Start Menu\Programs",
+            Path(os.environ.get("USERPROFILE", "")) / "Desktop",
+            Path(os.environ.get("PUBLIC", r"C:\Users\Public")) / "Desktop",
+            Path(os.environ.get("LOCALAPPDATA", "")) / "Programs",
+            Path(os.environ.get("ProgramFiles", r"C:\Program Files")),
+            Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")),
+        ]
+    else:
+        dirs = [Path("/Applications"), Path.home() / "Applications", Path.home() / "Desktop"]
     return [path for path in dirs if path and path.exists()]
 
 
 def app_name_from_path(path):
-    return re.sub(r"\s+", " ", path.stem.replace(".lnk", "")).strip()
+    return re.sub(r"\s+", " ", Path(path).stem.replace(".lnk", "")).strip()
+
+
+def parse_desktop_file(path):
+    data = {}
+    try:
+        for line in Path(path).read_text(encoding="utf-8", errors="ignore").splitlines():
+            if "=" not in line or line.startswith("#"):
+                continue
+            key, value = line.split("=", 1)
+            data[key.strip()] = value.strip()
+    except OSError:
+        return None
+    if data.get("NoDisplay", "").lower() == "true" or data.get("Hidden", "").lower() == "true":
+        return None
+    name = data.get("Name") or app_name_from_path(path)
+    command = clean_desktop_exec(data.get("Exec", ""))
+    if not command:
+        return None
+    return {"name": name, "path": str(path), "command": command, "type": "desktop"}
+
+
+def clean_desktop_exec(command):
+    command = re.sub(r"\s+%[fFuUdDnNickvm]", "", command or "").strip()
+    if not command:
+        return ""
+    parts = shlex.split(command)
+    if parts and parts[0] == "env":
+        parts = parts[1:]
+    while parts and "=" in parts[0] and not parts[0].startswith("/"):
+        parts = parts[1:]
+    return " ".join(shlex.quote(part) for part in parts)
+
+
+def is_safe_app_name(name, path_parts=()):
+    normalized = normalize_text(name)
+    parts = {normalize_text(part) for part in path_parts}
+    return bool(normalized) and normalized not in BLOCKED_APPS and not (parts & BLOCKED_APPS)
 
 
 def is_safe_app_path(path):
-    suffix = path.suffix.lower()
-    if suffix not in {".lnk", ".exe"}:
+    suffix = Path(path).suffix.lower()
+    allowed_suffixes = {".lnk", ".exe", ".desktop", ".app"}
+    if suffix not in allowed_suffixes:
         return False
-    name = normalize_text(app_name_from_path(path))
-    parts = {normalize_text(part) for part in path.parts}
-    return name not in BLOCKED_APPS and not (parts & BLOCKED_APPS)
+    return is_safe_app_name(app_name_from_path(path), Path(path).parts)
+
+
+def discover_app_candidates(root):
+    if is_linux():
+        patterns = ["*.desktop"]
+    elif is_windows():
+        patterns = ["*.lnk"]
+        if root.name.lower() in {"program files", "program files (x86)", "programs"}:
+            patterns.extend(["*.exe", "*/*.exe"])
+    else:
+        patterns = ["*.app"]
+    candidates = []
+    for pattern in patterns:
+        try:
+            candidates.extend(root.rglob(pattern) if "*" in pattern and "/" not in pattern else root.glob(pattern))
+        except OSError:
+            continue
+    return candidates
 
 
 def build_application_index():
     apps = {}
     for root in safe_search_dirs():
-        try:
-            candidates = list(root.rglob("*.lnk"))
-            if root.name.lower() in {"program files", "program files (x86)", "programs"}:
-                candidates.extend(root.glob("*/*.exe"))
-                candidates.extend(root.glob("*.exe"))
-        except OSError:
-            continue
-        for path in candidates:
+        for path in discover_app_candidates(root):
             if not is_safe_app_path(path):
                 continue
-            name = app_name_from_path(path)
-            key = normalize_text(name)
-            apps.setdefault(key, {"name": name, "path": str(path)})
+            if Path(path).suffix.lower() == ".desktop":
+                app = parse_desktop_file(path)
+                if not app or not is_safe_app_name(app["name"], Path(path).parts):
+                    continue
+            else:
+                name = app_name_from_path(path)
+                app = {"name": name, "path": str(path), "type": "path"}
+            key = normalize_text(app["name"])
+            apps.setdefault(key, app)
     sorted_apps = sorted(apps.values(), key=lambda item: item["name"].lower())
     APP_INDEX_FILE.write_text(json.dumps(sorted_apps, ensure_ascii=False, indent=2), encoding="utf-8")
     return sorted_apps
@@ -88,7 +153,13 @@ def find_application(name):
         if score > best_score:
             best = app
             best_score = score
-    return best if best_score >= 0.72 else None
+    return best if best_score >= 0.76 else None
+
+
+def launch_application(app):
+    if app.get("type") == "desktop" and app.get("command"):
+        return launch_command(app["command"])
+    return launch_path(app["path"])
 
 
 def search_apps(query, limit=8):

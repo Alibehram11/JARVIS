@@ -1,6 +1,6 @@
 # JARVIS Local Desktop Assistant
 
-JARVIS is a local-first Windows assistant for voice and typed commands. It uses LM Studio on `localhost` for chat and intent routing, keeps user-controlled memory local, and routes commands through explicit Python actions instead of executing raw AI-generated shell text.
+JARVIS is a local-first desktop assistant for voice and typed commands on Windows and Linux. It uses LM Studio on `localhost` for chat and intent routing, keeps user-controlled memory local, and routes commands through explicit Python actions instead of executing raw AI-generated shell text.
 
 ## Why It Exists
 
@@ -20,6 +20,8 @@ The project explores a practical desktop assistant that can understand Turkish a
 - `privacy check` to scan tracked files for local-only files and obvious secret values.
 - `tracked files` to show exactly what Git is tracking before publishing.
 - Smart-room command scaffold for future light, fan, and scene control without live device calls.
+- Cross-platform app discovery for Windows shortcuts and Linux `.desktop` files.
+- Integrated action hooks for future plugins, permissions, and device adapters.
 
 ## Safety Model
 
@@ -65,7 +67,7 @@ Local files such as config, models, voices, memory, and app indexes are intentio
 
 ## Requirements
 
-- Windows
+- Windows or Linux
 - Python 3.10+
 - LM Studio with a local model loaded
 - Optional: local faster-whisper model for offline STT
@@ -139,6 +141,13 @@ start_jarvis_agent.bat
 - `repeat` or `tekrar et` - repeat the last response.
 - `privacy check` - check tracked files before pushing.
 - `tracked files` - show files currently tracked by Git.
+- `hooks` - show recent action hook events.
+
+## Tests
+
+```powershell
+python -B -m unittest discover -s tests
+```
 
 ## Suggested Demo Checklist
 

@@ -1,15 +1,16 @@
 import importlib
 import json
-import os
 import webbrowser
 from dataclasses import dataclass
 from urllib.parse import quote_plus, urlparse
 
 from .ai import ask_model, classify_action
-from .apps import find_application
+from .apps import find_application, launch_application
 from .config import CMD_OPEN_PHRASES, KNOWN_SITES
 from .home_control import is_room_action, run_room_action
+from .hooks import emit_hook
 from .memory import remember_note
+from .platform_utils import is_windows, open_terminal
 from .safety import BLOCKED_APPS, is_dangerous_request
 from .text_utils import normalize_text
 
@@ -91,11 +92,14 @@ def open_application(name):
     app = find_application(name)
     if not app:
         return f"Güvenli listede {name} adlı bir uygulama bulamadım."
-    os.startfile(app["path"])
+    if not launch_application(app):
+        return f"{app['name']} başlatılamadı."
     return f"{app['name']} açılıyor."
 
 
 def close_visible_window(name):
+    if not is_windows():
+        return "Pencere kapatma şu an yalnızca Windows üzerinde destekleniyor."
     if win32gui is None or win32con is None:
         return "Kapatma özelliği için pywin32 eksik."
     wanted = normalize_text(name)
@@ -141,8 +145,7 @@ def run_action(action_value):
     query = action["query"]
 
     if name == "open_cmd":
-        os.startfile("cmd.exe")
-        return "Command Prompt açılıyor."
+        return open_terminal()
     if name == "blocked":
         return "Bunu güvenlik nedeniyle yapamam."
     if is_dangerous_request(json.dumps(action, ensure_ascii=False)):
@@ -251,7 +254,9 @@ def handle_user_text(text):
     action = rule_based_action(text) or parse_action(classify_action(text))
     if action["action"] == "blocked" and not is_dangerous_request(text):
         action = action_dict("chat")
+    emit_hook("before_action", {"text": text, "action": action})
     answer = run_action(action)
+    emit_hook("after_action", {"text": text, "action": action, "answer": answer})
     if answer:
         return answer
     return ask_model(text)
