@@ -46,6 +46,21 @@ HOME_ASSISTANT_ENTITIES = {
     "fan": "",
 }
 
+HARDWARE_CONTROL_ENABLED = False
+HARDWARE_DRY_RUN = True
+HARDWARE_ADAPTER = "disabled"
+HARDWARE_SERIAL_PORT = ""
+HARDWARE_SERIAL_BAUD = 115200
+HARDWARE_HTTP_BASE_URL = ""
+HARDWARE_HTTP_TIMEOUT_SECONDS = 3
+HARDWARE_COMMANDS = {
+    "room_light_on": "LIGHT_ON",
+    "room_light_off": "LIGHT_OFF",
+    "room_fan_on": "FAN_ON",
+    "room_fan_off": "FAN_OFF",
+    "room_scene": "SCENE",
+}
+
 
 def _load_user_config():
     if not CONFIG_FILE.exists():
@@ -90,6 +105,17 @@ HOME_ASSISTANT_TOKEN = str(_USER_CONFIG.get("home_assistant_token", HOME_ASSISTA
 HOME_ASSISTANT_ENTITIES = {
     **HOME_ASSISTANT_ENTITIES,
     **(_USER_CONFIG.get("home_assistant_entities") or {}),
+}
+HARDWARE_CONTROL_ENABLED = bool(_USER_CONFIG.get("hardware_control_enabled", HARDWARE_CONTROL_ENABLED))
+HARDWARE_DRY_RUN = bool(_USER_CONFIG.get("hardware_dry_run", HARDWARE_DRY_RUN))
+HARDWARE_ADAPTER = str(_USER_CONFIG.get("hardware_adapter", HARDWARE_ADAPTER))
+HARDWARE_SERIAL_PORT = str(_USER_CONFIG.get("hardware_serial_port", HARDWARE_SERIAL_PORT))
+HARDWARE_SERIAL_BAUD = int(_USER_CONFIG.get("hardware_serial_baud", HARDWARE_SERIAL_BAUD))
+HARDWARE_HTTP_BASE_URL = str(_USER_CONFIG.get("hardware_http_base_url", HARDWARE_HTTP_BASE_URL))
+HARDWARE_HTTP_TIMEOUT_SECONDS = int(_USER_CONFIG.get("hardware_http_timeout_seconds", HARDWARE_HTTP_TIMEOUT_SECONDS))
+HARDWARE_COMMANDS = {
+    **HARDWARE_COMMANDS,
+    **(_USER_CONFIG.get("hardware_commands") or {}),
 }
 
 KNOWN_SITES = {

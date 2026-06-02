@@ -1,4 +1,5 @@
 from .config import HOME_ASSISTANT_ENTITIES, HOME_CONTROL_ENABLED
+from .hardware import send_hardware_action
 
 
 ROOM_ACTIONS = {
@@ -11,10 +12,13 @@ ROOM_ACTIONS = {
 
 def run_room_action(action, scene=""):
     if action == "room_scene":
-        return "Room control is not configured yet. I prepared the command scaffold for future scenes."
+        return send_hardware_action(action, scene) or "Room control is not configured yet. I prepared the command scaffold for future scenes."
     device = ROOM_ACTIONS.get(action)
     if not device:
         return ""
+    hardware_result = send_hardware_action(action)
+    if hardware_result:
+        return hardware_result
     domain, service = device
     entity_id = HOME_ASSISTANT_ENTITIES.get(domain, "")
     if not HOME_CONTROL_ENABLED or not entity_id:

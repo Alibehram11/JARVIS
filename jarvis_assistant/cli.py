@@ -8,6 +8,7 @@ from .actions import handle_user_text, rule_based_action
 from .apps import build_application_index, search_apps
 from .config import OPENAI_BASE_URL, OPENAI_MODEL
 from .hooks import hooks_report
+from .hardware import hardware_status
 from .memory import clear_memory
 from .platform_utils import current_platform
 from .privacy import privacy_report, tracked_files_report
@@ -88,6 +89,7 @@ def diagnostics_text():
         f"- STT: {status['stt']}\n"
         f"- TTS: {status['tts']}\n"
         f"- Voice output: {state.is_voice_enabled()}\n"
+        f"- Hardware: {hardware_status()}\n"
         f"- Wake word: {status['wake_word_enabled']} ({status['wake_words']})\n"
         f"- App index matches: {app_count}"
     )
@@ -124,6 +126,8 @@ def handle_command(user_input):
         return tracked_files_report()
     if cleaned in {"hooks", "/hooks", "hook status", "hook durumu"}:
         return hooks_report()
+    if cleaned in {"hardware", "/hardware", "arduino", "esp32", "donanim", "donanım"}:
+        return hardware_status()
     if cleaned.startswith("/apps"):
         query = user_input[5:].strip()
         matches = search_apps(query)

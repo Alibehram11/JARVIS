@@ -2,6 +2,8 @@
 
 JARVIS is a local-first desktop assistant for voice and typed commands on Windows and Linux. It uses LM Studio on `localhost` for chat and intent routing, keeps user-controlled memory local, and routes commands through explicit Python actions instead of executing raw AI-generated shell text.
 
+![JARVIS terminal demo](assets/demo.gif)
+
 ## Why It Exists
 
 The project explores a practical desktop assistant that can understand Turkish and English commands while keeping risky actions under control. The goal is not only to chat, but to safely help with everyday local tasks such as opening apps, searching the web, checking diagnostics, and remembering explicit notes.
@@ -20,6 +22,7 @@ The project explores a practical desktop assistant that can understand Turkish a
 - `privacy check` to scan tracked files for local-only files and obvious secret values.
 - `tracked files` to show exactly what Git is tracking before publishing.
 - Smart-room command scaffold for future light, fan, and scene control without live device calls.
+- Hardware scaffold for future wired Arduino or local-network ESP32 light/fan control.
 - Cross-platform app discovery for Windows shortcuts and Linux `.desktop` files.
 - Integrated action hooks for future plugins, permissions, and device adapters.
 
@@ -45,6 +48,8 @@ Blocked action types include:
 
 Smart-room commands such as `isigi ac` are parsed, but they only return a setup message until a real adapter is explicitly configured.
 
+Hardware control is also disabled by default. JARVIS can prepare commands for wired Arduino serial control or ESP32 HTTP control, but it stays in dry-run mode unless you explicitly enable it in local config.
+
 ## Architecture
 
 ```text
@@ -64,6 +69,16 @@ approved local action or blocked safety response
 ```
 
 Local files such as config, models, voices, memory, and app indexes are intentionally ignored by git.
+
+## Hardware Control
+
+JARVIS is ready for future room hardware without sending live commands by default:
+
+- wired Arduino/ESP32 over serial
+- ESP32 or another microcontroller over local HTTP
+- allowlisted commands only: light on/off, fan on/off, scenes
+
+See [docs/HARDWARE.md](docs/HARDWARE.md).
 
 ## Requirements
 
@@ -149,6 +164,21 @@ start_jarvis_agent.bat
 python -B -m unittest discover -s tests
 ```
 
+## Privacy Before Publishing
+
+```powershell
+python .\jarvis.py --type
+```
+
+Then run:
+
+```text
+privacy check
+tracked files
+```
+
+See [docs/PRIVACY.md](docs/PRIVACY.md).
+
 ## Suggested Demo Checklist
 
 Before recording a demo GIF or video, run:
@@ -167,4 +197,4 @@ Then show:
 
 ## Project Status
 
-This is an active local assistant prototype. The strongest parts today are local LM Studio routing, bilingual command handling, diagnostics, privacy checks, and explicit safety blocks. The next improvements should be a short demo video/GIF, screenshots, automated tests for the router, and a small architecture image for the README.
+This is an active local assistant prototype. The strongest parts today are local LM Studio routing, bilingual command handling, diagnostics, privacy checks, explicit safety blocks, Linux/Windows app discovery, hooks, and hardware-control scaffolding.

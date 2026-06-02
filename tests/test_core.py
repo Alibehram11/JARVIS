@@ -3,6 +3,7 @@ import unittest
 from jarvis_assistant.actions import parse_action, rule_based_action
 from jarvis_assistant.apps import clean_desktop_exec
 from jarvis_assistant.hooks import emit_hook, hooks_report
+from jarvis_assistant.hardware import send_hardware_action
 from jarvis_assistant.privacy import privacy_report
 from jarvis_assistant.text_utils import normalize_text
 
@@ -35,6 +36,9 @@ class CoreBehaviorTests(unittest.TestCase):
     def test_linux_desktop_exec_cleanup(self):
         self.assertEqual(clean_desktop_exec("firefox %u"), "firefox")
         self.assertEqual(clean_desktop_exec("env FOO=bar app %F"), "app")
+
+    def test_hardware_control_is_disabled_by_default(self):
+        self.assertIn("disabled", send_hardware_action("room_light_on").lower())
 
 
 if __name__ == "__main__":

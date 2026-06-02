@@ -22,5 +22,19 @@
   "home_assistant_entities": {
     "light": "",
     "fan": ""
+  },
+  "hardware_control_enabled": false,
+  "hardware_dry_run": true,
+  "hardware_adapter": "disabled",
+  "hardware_serial_port": "",
+  "hardware_serial_baud": 115200,
+  "hardware_http_base_url": "",
+  "hardware_http_timeout_seconds": 3,
+  "hardware_commands": {
+    "room_light_on": "LIGHT_ON",
+    "room_light_off": "LIGHT_OFF",
+    "room_fan_on": "FAN_ON",
+    "room_fan_off": "FAN_OFF",
+    "room_scene": "SCENE"
   }
 }
