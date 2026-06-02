@@ -5,6 +5,7 @@ from jarvis_assistant.apps import clean_desktop_exec
 from jarvis_assistant.hooks import emit_hook, hooks_report
 from jarvis_assistant.hardware import send_hardware_action
 from jarvis_assistant.privacy import privacy_report
+from jarvis_assistant.skills import handle_skill
 from jarvis_assistant.text_utils import normalize_text
 
 
@@ -39,6 +40,20 @@ class CoreBehaviorTests(unittest.TestCase):
 
     def test_hardware_control_is_disabled_by_default(self):
         self.assertIn("disabled", send_hardware_action("room_light_on").lower())
+
+    def test_extra_skills_from_upstream_ideas(self):
+        self.assertEqual(handle_skill("calculate 2+2*3"), "Result: 8")
+        self.assertIn("6.214", handle_skill("convert 10 km to miles"))
+        self.assertIn("77", handle_skill("25 c to f"))
+        self.assertTrue(handle_skill("random number 1 10").startswith("Random number:"))
+        self.assertTrue(handle_skill("random password 8").startswith("Generated password ->"))
+        self.assertIn("BMI:", handle_skill("bmi 70 1.75"))
+        self.assertIn("BMR estimate:", handle_skill("bmr male 25 180 75"))
+        self.assertTrue(handle_skill("joke"))
+        self.assertTrue(handle_skill("fact"))
+        self.assertIn("Game scaffold", handle_skill("games"))
+        self.assertIn("QR scaffold", handle_skill("qr https://example.com"))
+        self.assertIn("System:", handle_skill("system summary"))
 
 
 if __name__ == "__main__":

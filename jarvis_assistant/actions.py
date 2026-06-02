@@ -12,6 +12,7 @@ from .hooks import emit_hook
 from .memory import remember_note
 from .platform_utils import is_windows, open_terminal
 from .safety import BLOCKED_APPS, is_dangerous_request
+from .skills import handle_skill
 from .text_utils import normalize_text
 
 try:
@@ -251,6 +252,9 @@ def handle_user_text(text):
     for prefix in ["bunu hatirla ", "hatirla "]:
         if cleaned.startswith(prefix):
             return remember_note(cleaned.removeprefix(prefix).strip())
+    skill_answer = handle_skill(text)
+    if skill_answer:
+        return skill_answer
     action = rule_based_action(text) or parse_action(classify_action(text))
     if action["action"] == "blocked" and not is_dangerous_request(text):
         action = action_dict("chat")

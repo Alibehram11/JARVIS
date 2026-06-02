@@ -13,6 +13,7 @@ from .memory import clear_memory
 from .platform_utils import current_platform
 from .privacy import privacy_report, tracked_files_report
 from .speech import init_stt_engine, init_tts_engine, listen_once, say, set_stt_engine, set_tts_engine, speech_status
+from .skills import handle_skill
 from .text_utils import normalize_text
 
 
@@ -128,6 +129,9 @@ def handle_command(user_input):
         return hooks_report()
     if cleaned in {"hardware", "/hardware", "arduino", "esp32", "donanim", "donanım"}:
         return hardware_status()
+    skill_answer = handle_skill(user_input)
+    if skill_answer:
+        return skill_answer
     if cleaned.startswith("/apps"):
         query = user_input[5:].strip()
         matches = search_apps(query)

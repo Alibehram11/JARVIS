@@ -25,6 +25,7 @@ The project explores a practical desktop assistant that can understand Turkish a
 - Hardware scaffold for future wired Arduino or local-network ESP32 light/fan control.
 - Cross-platform app discovery for Windows shortcuts and Linux `.desktop` files.
 - Integrated action hooks for future plugins, permissions, and device adapters.
+- Extra safe skills inspired by sukeesh/Jarvis: calculator, conversions, random generators, BMI/BMR, jokes, facts, games, QR scaffold, system summary, weather/market scaffolds, and skill catalogs.
 
 ## Safety Model
 
@@ -79,6 +80,27 @@ JARVIS is ready for future room hardware without sending live commands by defaul
 - allowlisted commands only: light on/off, fan on/off, scenes
 
 See [docs/HARDWARE.md](docs/HARDWARE.md).
+
+## Extra Skills
+
+Safe helper skills run locally before AI routing:
+
+- `calculate 2+2*3`
+- `convert 10 km to miles`
+- `random number 1 10`
+- `random password 16`
+- `choose tea, coffee, water`
+- `bmi 70 1.75`
+- `bmr male 25 180 75`
+- `joke`, `fact`, `bored`
+- `games`
+- `qr https://example.com`
+- `system summary`
+- `weather Istanbul`
+- `stock AAPL`, `crypto BTC`
+- `skills`, `commands`
+
+See [docs/UPSTREAM_COMPARISON.md](docs/UPSTREAM_COMPARISON.md) for what was added from `sukeesh/Jarvis` ideas and what was intentionally skipped for privacy/safety.
 
 ## Requirements
 
@@ -157,6 +179,8 @@ start_jarvis_agent.bat
 - `privacy check` - check tracked files before pushing.
 - `tracked files` - show files currently tracked by Git.
 - `hooks` - show recent action hook events.
+- `skills` - show safe helper skills.
+- `commands` - show the command catalog.
 
 ## Tests
 
