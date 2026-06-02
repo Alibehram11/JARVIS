@@ -39,3 +39,23 @@ These were skipped or left as scaffolds because they have higher privacy or safe
 - `privacy check` and `tracked files` can be run before publishing.
 - Hardware control is disabled and dry-run by default.
 - Network/API features are scaffolds until explicitly configured.
+
+## OpenJarvis-Inspired Additions
+
+Inspired by [`open-jarvis/OpenJarvis`](https://github.com/open-jarvis/OpenJarvis), this project also added local-first framework commands:
+
+- Engine status/catalog/recommendation.
+- Model catalog/recommendation.
+- Agent profile scaffolds.
+- Tool registry.
+- Memory index/search scaffolds.
+- Workflow list, morning digest, and scheduled monitor scaffolds.
+- Local API status scaffold.
+- Python SDK example.
+- Local telemetry, cost, and energy profile scaffolds.
+- Hardware profile and offline readiness reports.
+- Learning and trace status scaffolds.
+- Deployment and quickstart guides.
+- Local-first report.
+
+These are intentionally command-level scaffolds unless explicitly configured. They give JARVIS the architecture direction of OpenJarvis without silently starting daemons, indexing files, writing traces, or sending data to cloud services.

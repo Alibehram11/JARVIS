@@ -1,10 +1,12 @@
 import unittest
+from pathlib import Path
 
 from jarvis_assistant.actions import parse_action, rule_based_action
 from jarvis_assistant.apps import clean_desktop_exec
 from jarvis_assistant.hooks import emit_hook, hooks_report
 from jarvis_assistant.hardware import send_hardware_action
 from jarvis_assistant.privacy import privacy_report
+from jarvis_assistant.openjarvis_features import handle_openjarvis_feature
 from jarvis_assistant.skills import handle_skill
 from jarvis_assistant.text_utils import normalize_text
 
@@ -54,6 +56,42 @@ class CoreBehaviorTests(unittest.TestCase):
         self.assertIn("Game scaffold", handle_skill("games"))
         self.assertIn("QR scaffold", handle_skill("qr https://example.com"))
         self.assertIn("System:", handle_skill("system summary"))
+
+    def test_openjarvis_framework_features(self):
+        commands = [
+            "openjarvis features",
+            "engine status",
+            "engine catalog",
+            "engine recommend",
+            "model catalog",
+            "model recommend",
+            "agent profiles",
+            "tool registry",
+            "memory index",
+            "memory search",
+            "workflow list",
+            "morning digest",
+            "scheduled monitor",
+            "api status",
+            "sdk example",
+            "telemetry",
+            "cost estimate",
+            "energy profile",
+            "hardware profile",
+            "offline readiness",
+            "learning status",
+            "trace status",
+            "deployment guide",
+            "quickstart plan",
+            "local first report",
+        ]
+        for command in commands:
+            self.assertTrue(handle_openjarvis_feature(command), command)
+
+    def test_arduino_esp32_ino_exists(self):
+        path = Path("hardware/arduino_esp32_lights/arduino_esp32_lights.ino")
+        self.assertTrue(path.exists())
+        self.assertIn("LIGHT_ON", path.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

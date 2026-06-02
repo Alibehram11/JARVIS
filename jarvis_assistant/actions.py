@@ -10,6 +10,7 @@ from .config import CMD_OPEN_PHRASES, KNOWN_SITES
 from .home_control import is_room_action, run_room_action
 from .hooks import emit_hook
 from .memory import remember_note
+from .openjarvis_features import handle_openjarvis_feature
 from .platform_utils import is_windows, open_terminal
 from .safety import BLOCKED_APPS, is_dangerous_request
 from .skills import handle_skill
@@ -252,6 +253,9 @@ def handle_user_text(text):
     for prefix in ["bunu hatirla ", "hatirla "]:
         if cleaned.startswith(prefix):
             return remember_note(cleaned.removeprefix(prefix).strip())
+    openjarvis_answer = handle_openjarvis_feature(text)
+    if openjarvis_answer:
+        return openjarvis_answer
     skill_answer = handle_skill(text)
     if skill_answer:
         return skill_answer

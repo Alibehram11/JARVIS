@@ -26,6 +26,7 @@ The project explores a practical desktop assistant that can understand Turkish a
 - Cross-platform app discovery for Windows shortcuts and Linux `.desktop` files.
 - Integrated action hooks for future plugins, permissions, and device adapters.
 - Extra safe skills inspired by sukeesh/Jarvis: calculator, conversions, random generators, BMI/BMR, jokes, facts, games, QR scaffold, system summary, weather/market scaffolds, and skill catalogs.
+- OpenJarvis-inspired framework commands: engine catalog/status, model catalog/recommendations, agent profiles, workflow scaffolds, local API scaffold, telemetry, traces, learning status, and offline-readiness reports.
 
 ## Safety Model
 
@@ -81,6 +82,12 @@ JARVIS is ready for future room hardware without sending live commands by defaul
 
 See [docs/HARDWARE.md](docs/HARDWARE.md).
 
+Arduino/ESP32 starter sketch:
+
+```text
+hardware/arduino_esp32_lights/arduino_esp32_lights.ino
+```
+
 ## Extra Skills
 
 Safe helper skills run locally before AI routing:
@@ -101,6 +108,34 @@ Safe helper skills run locally before AI routing:
 - `skills`, `commands`
 
 See [docs/UPSTREAM_COMPARISON.md](docs/UPSTREAM_COMPARISON.md) for what was added from `sukeesh/Jarvis` ideas and what was intentionally skipped for privacy/safety.
+
+## OpenJarvis-Inspired Framework Commands
+
+- `openjarvis features`
+- `engine status`
+- `engine catalog`
+- `engine recommend`
+- `model catalog`
+- `model recommend`
+- `agent profiles`
+- `tool registry`
+- `memory index`
+- `memory search`
+- `workflow list`
+- `morning digest`
+- `scheduled monitor`
+- `api status`
+- `sdk example`
+- `telemetry`
+- `cost estimate`
+- `energy profile`
+- `hardware profile`
+- `offline readiness`
+- `learning status`
+- `trace status`
+- `deployment guide`
+- `quickstart plan`
+- `local first report`
 
 ## Requirements
 

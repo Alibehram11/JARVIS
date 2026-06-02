@@ -64,6 +64,29 @@ For serial mode, the device receives one line:
 LIGHT_ON
 ```
 
+## Starter Sketch
+
+The starter Arduino/ESP32 sketch is included here:
+
+```text
+hardware/arduino_esp32_lights/arduino_esp32_lights.ino
+```
+
+It supports:
+
+- USB serial commands on Arduino and ESP32.
+- Optional ESP32 HTTP control at `/command?cmd=LIGHT_ON`.
+- `LIGHT_ON`, `LIGHT_OFF`, `FAN_ON`, `FAN_OFF`, and `SCENE:<name>`.
+
+The sketch uses placeholder WiFi values:
+
+```cpp
+const char* WIFI_SSID = "YOUR_WIFI_SSID";
+const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
+```
+
+Do not commit real WiFi credentials.
+
 ## Current Voice Commands
 
 - `ışığı aç`

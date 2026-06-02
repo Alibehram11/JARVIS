@@ -10,6 +10,7 @@ from .config import OPENAI_BASE_URL, OPENAI_MODEL
 from .hooks import hooks_report
 from .hardware import hardware_status
 from .memory import clear_memory
+from .openjarvis_features import handle_openjarvis_feature
 from .platform_utils import current_platform
 from .privacy import privacy_report, tracked_files_report
 from .speech import init_stt_engine, init_tts_engine, listen_once, say, set_stt_engine, set_tts_engine, speech_status
@@ -129,6 +130,9 @@ def handle_command(user_input):
         return hooks_report()
     if cleaned in {"hardware", "/hardware", "arduino", "esp32", "donanim", "donanım"}:
         return hardware_status()
+    openjarvis_answer = handle_openjarvis_feature(user_input)
+    if openjarvis_answer:
+        return openjarvis_answer
     skill_answer = handle_skill(user_input)
     if skill_answer:
         return skill_answer
