@@ -26,7 +26,7 @@ SKILLS = [
     Skill("games", "Small game suggestions and scaffold.", ("games", "play hangman")),
     Skill("qr", "QR generation scaffold.", ("qr https://example.com",)),
     Skill("system", "Safe system summary.", ("system summary", "os info")),
-    Skill("weather", "Weather scaffold, no API key required yet.", ("weather Istanbul",)),
+    Skill("internet", "User-triggered news and weather reading.", ("Turkiye ve Trump haberlerini oku", "weather Istanbul")),
     Skill("market", "Stock/crypto scaffold, no API key required yet.", ("stock AAPL", "crypto BTC")),
     Skill("commands", "Command catalog.", ("commands", "what can you do")),
     Skill("plugins", "Integrated hook/skill catalog.", ("plugins", "skills")),
@@ -90,7 +90,7 @@ def command_catalog():
     return (
         "Core commands: open apps/sites, search Google, close windows, diagnostics, privacy check, "
         "tracked files, hooks, hardware, mute/unmute voice, repeat, remember/clear memory. "
-        "Extra skills: calculate, convert, random, BMI/BMR, joke, fact, bored, games, QR scaffold, weather scaffold, market scaffold."
+        "Extra skills: calculate, convert, random, BMI/BMR, joke, fact, bored, games, QR scaffold, live news/weather, market scaffold."
     )
 
 
@@ -129,7 +129,7 @@ def handle_skill(text):
         payload = text.split(" ", 1)[1].strip()
         return f"QR scaffold ready for: {payload}. I will add local PNG generation when qrcode is installed."
     if cleaned.startswith("weather "):
-        return "Weather scaffold ready. Add a weather provider later; I will not send location data without explicit configuration."
+        return ""
     if cleaned.startswith("stock ") or cleaned.startswith("crypto "):
         return "Market scaffold ready. Add a market-data provider later; no symbol data is sent anywhere right now."
     if cleaned in {"system summary", "os info", "system info"}:

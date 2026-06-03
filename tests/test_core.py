@@ -5,6 +5,7 @@ from jarvis_assistant.actions import parse_action, rule_based_action
 from jarvis_assistant.apps import clean_desktop_exec
 from jarvis_assistant.hooks import emit_hook, hooks_report
 from jarvis_assistant.hardware import send_hardware_action
+from jarvis_assistant.internet_data import parse_internet_request
 from jarvis_assistant.privacy import privacy_report
 from jarvis_assistant.openjarvis_features import handle_openjarvis_feature
 from jarvis_assistant.skills import handle_skill
@@ -98,6 +99,14 @@ class CoreBehaviorTests(unittest.TestCase):
         status = OfflineWhisperRecognizer().status()
         if "missing" in status:
             self.assertIn("fallback", status)
+
+    def test_internet_news_and_weather_commands_are_detected(self):
+        news = parse_internet_request("Turkiye ve Trump hakkindaki haberleri oku")
+        self.assertEqual(news.kind, "news")
+        self.assertEqual(news.query, "turkiye trump")
+        weather = parse_internet_request("hava durumum")
+        self.assertEqual(weather.kind, "weather")
+        self.assertTrue(weather.location)
 
 
 if __name__ == "__main__":

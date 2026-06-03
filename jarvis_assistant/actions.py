@@ -9,6 +9,7 @@ from .apps import find_application, launch_application
 from .config import CMD_OPEN_PHRASES, KNOWN_SITES
 from .home_control import is_room_action, run_room_action
 from .hooks import emit_hook
+from .internet_data import handle_internet_request
 from .memory import remember_note
 from .openjarvis_features import handle_openjarvis_feature
 from .platform_utils import is_windows, open_terminal
@@ -256,6 +257,9 @@ def handle_user_text(text):
     openjarvis_answer = handle_openjarvis_feature(text)
     if openjarvis_answer:
         return openjarvis_answer
+    internet_answer = handle_internet_request(text)
+    if internet_answer:
+        return internet_answer
     skill_answer = handle_skill(text)
     if skill_answer:
         return skill_answer

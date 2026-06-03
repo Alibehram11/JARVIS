@@ -26,7 +26,8 @@ The project explores a practical desktop assistant that can understand Turkish a
 - Hardware scaffold for future wired Arduino or local-network ESP32 light/fan control.
 - Cross-platform app discovery for Windows shortcuts and Linux `.desktop` files.
 - Integrated action hooks for future plugins, permissions, and device adapters.
-- Extra safe skills inspired by sukeesh/Jarvis: calculator, conversions, random generators, BMI/BMR, jokes, facts, games, QR scaffold, system summary, weather/market scaffolds, and skill catalogs.
+- User-triggered internet reading for Google News RSS and wttr.in weather, with no API key required.
+- Extra safe skills inspired by sukeesh/Jarvis: calculator, conversions, random generators, BMI/BMR, jokes, facts, games, QR scaffold, system summary, live news/weather, market scaffolds, and skill catalogs.
 - OpenJarvis-inspired framework commands: engine catalog/status, model catalog/recommendations, agent profiles, workflow scaffolds, local API scaffold, telemetry, traces, learning status, and offline-readiness reports.
 
 ## Safety Model
@@ -104,7 +105,9 @@ Safe helper skills run locally before AI routing:
 - `games`
 - `qr https://example.com`
 - `system summary`
+- `Turkiye ve Trump hakkindaki haberleri oku`
 - `weather Istanbul`
+- `hava durumum`
 - `stock AAPL`, `crypto BTC`
 - `skills`, `commands`
 

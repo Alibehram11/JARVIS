@@ -1,5 +1,8 @@
 {
   "default_response_language": "tr",
+  "default_weather_location": "Istanbul",
+  "internet_fetch_timeout_seconds": 8,
+  "news_result_limit": 5,
   "listen_phrase_seconds": 12,
   "allow_cloud_stt_fallback": true,
   "offline_stt_model_path": "models/faster-whisper-small",
