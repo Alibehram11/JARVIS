@@ -18,6 +18,7 @@ LISTEN_PHRASE_SECONDS = 12
 TTS_MODE = "auto"
 DEFAULT_RESPONSE_LANGUAGE = "tr"
 CONTEXT_TURNS = 6
+ALLOW_CLOUD_STT_FALLBACK = True
 
 OFFLINE_STT_MODEL_PATH = BASE_DIR / "models" / "faster-whisper-small"
 OFFLINE_STT_LANGUAGE = "tr"
@@ -84,6 +85,7 @@ _USER_CONFIG = _load_user_config()
 
 DEFAULT_RESPONSE_LANGUAGE = str(_USER_CONFIG.get("default_response_language", DEFAULT_RESPONSE_LANGUAGE))
 LISTEN_PHRASE_SECONDS = int(_USER_CONFIG.get("listen_phrase_seconds", LISTEN_PHRASE_SECONDS))
+ALLOW_CLOUD_STT_FALLBACK = bool(_USER_CONFIG.get("allow_cloud_stt_fallback", ALLOW_CLOUD_STT_FALLBACK))
 OFFLINE_STT_MODEL_PATH = _path_setting(_USER_CONFIG, "offline_stt_model_path", OFFLINE_STT_MODEL_PATH)
 OFFLINE_STT_LANGUAGE = str(_USER_CONFIG.get("offline_stt_language", OFFLINE_STT_LANGUAGE))
 OFFLINE_STT_DEVICE = str(_USER_CONFIG.get("offline_stt_device", OFFLINE_STT_DEVICE))

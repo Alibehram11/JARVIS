@@ -8,6 +8,7 @@ from jarvis_assistant.hardware import send_hardware_action
 from jarvis_assistant.privacy import privacy_report
 from jarvis_assistant.openjarvis_features import handle_openjarvis_feature
 from jarvis_assistant.skills import handle_skill
+from jarvis_assistant.speech.stt_whisper import OfflineWhisperRecognizer
 from jarvis_assistant.text_utils import normalize_text
 
 
@@ -92,6 +93,11 @@ class CoreBehaviorTests(unittest.TestCase):
         path = Path("hardware/arduino_esp32_lights/arduino_esp32_lights.ino")
         self.assertTrue(path.exists())
         self.assertIn("LIGHT_ON", path.read_text(encoding="utf-8"))
+
+    def test_stt_status_mentions_fallback_when_model_missing(self):
+        status = OfflineWhisperRecognizer().status()
+        if "missing" in status:
+            self.assertIn("fallback", status)
 
 
 if __name__ == "__main__":

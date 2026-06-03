@@ -1,6 +1,7 @@
 {
   "default_response_language": "tr",
   "listen_phrase_seconds": 12,
+  "allow_cloud_stt_fallback": true,
   "offline_stt_model_path": "models/faster-whisper-small",
   "offline_stt_language": "tr",
   "offline_stt_device": "cpu",

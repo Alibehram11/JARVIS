@@ -2,10 +2,12 @@ import tempfile
 from pathlib import Path
 
 from ..config import (
+    ALLOW_CLOUD_STT_FALLBACK,
     OFFLINE_STT_COMPUTE_TYPE,
     OFFLINE_STT_DEVICE,
     OFFLINE_STT_LANGUAGE,
     OFFLINE_STT_MODEL_PATH,
+    SPEECH_LANGUAGES,
 )
 
 
@@ -13,6 +15,8 @@ class OfflineWhisperRecognizer:
     def __init__(self):
         self.model = None
         self.error = ""
+        self.warned_offline_missing = False
+        self.warned_cloud_fallback = False
 
     @property
     def available(self):
@@ -36,9 +40,11 @@ class OfflineWhisperRecognizer:
 
     def status(self):
         if not self.package_ready():
-            return "missing package: faster-whisper"
+            fallback = "cloud STT fallback enabled" if ALLOW_CLOUD_STT_FALLBACK else "no fallback"
+            return f"missing package: faster-whisper ({fallback})"
         if not self.model_path_ready():
-            return f"missing local model: {OFFLINE_STT_MODEL_PATH}"
+            fallback = "cloud STT fallback enabled" if ALLOW_CLOUD_STT_FALLBACK else "no fallback"
+            return f"missing local model: {OFFLINE_STT_MODEL_PATH} ({fallback})"
         return f"ready: {OFFLINE_STT_MODEL_PATH}"
 
     def load_model(self):
@@ -63,9 +69,10 @@ class OfflineWhisperRecognizer:
     def transcribe_audio_data(self, audio):
         model = self.load_model()
         if model is None:
-            if self.error:
+            if self.error and not self.warned_offline_missing:
                 print(self.error)
-            return []
+                self.warned_offline_missing = True
+            return self.transcribe_with_cloud_fallback(audio)
         temp_path = ""
         try:
             with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as temp_audio:
@@ -95,3 +102,41 @@ class OfflineWhisperRecognizer:
                     Path(temp_path).unlink()
                 except OSError:
                     pass
+
+    def transcribe_with_cloud_fallback(self, audio):
+        if not ALLOW_CLOUD_STT_FALLBACK:
+            return []
+        try:
+            import speech_recognition as sr
+        except ImportError:
+            return []
+        if not self.warned_cloud_fallback:
+            print("Using cloud STT fallback because the local Whisper model is not ready.")
+            self.warned_cloud_fallback = True
+        recognizer = sr.Recognizer()
+        candidates = []
+        for language in SPEECH_LANGUAGES:
+            try:
+                result = recognizer.recognize_google(audio, language=language, show_all=True)
+            except Exception:
+                continue
+            alternatives = result.get("alternative", []) if isinstance(result, dict) else []
+            for item in alternatives:
+                transcript = item.get("transcript", "").strip()
+                if transcript:
+                    candidates.append(
+                        {
+                            "text": transcript,
+                            "confidence": float(item.get("confidence", 0.55) or 0.55),
+                            "source": f"google:{language}",
+                        }
+                    )
+        unique = []
+        seen = set()
+        for candidate in sorted(candidates, key=lambda item: item["confidence"], reverse=True):
+            key = candidate["text"].casefold()
+            if key in seen:
+                continue
+            seen.add(key)
+            unique.append(candidate)
+        return unique[:3]

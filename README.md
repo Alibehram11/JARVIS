@@ -14,6 +14,7 @@ The project explores a practical desktop assistant that can understand Turkish a
 - LM Studio integration through `http://localhost:1234/v1`.
 - Turkish answers by default, with Turkish and English command aliases.
 - Local STT path with `faster-whisper`; models are never downloaded automatically at startup.
+- Cloud STT fallback can keep voice mode working when the local Whisper model is missing.
 - TTS provider options: Edge Neural voice, Piper, or Windows system voice.
 - Wake phrase support for `hey jarvis` / `jarvis`.
 - VAD check, silence handling, recognition candidates, and echo filtering.
@@ -170,6 +171,8 @@ For offline speech recognition, place a faster-whisper model at the path configu
 ```text
 models/faster-whisper-small
 ```
+
+If the local model is missing, `allow_cloud_stt_fallback` can use SpeechRecognition's Google recognizer so voice mode still works. Set it to `false` in `jarvis_config.json` for strict offline-only speech.
 
 For Piper TTS, place the executable and Turkish voice files at the configured paths, for example:
 

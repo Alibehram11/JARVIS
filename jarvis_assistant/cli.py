@@ -165,11 +165,15 @@ def voice_loop():
         with sr.Microphone() as source:
             print("Calibrating microphone...")
             recognizer.adjust_for_ambient_noise(source, duration=1)
+            unclear_count = 0
             while True:
                 user_input = listen_once(recognizer, source, choose_best_candidate)
                 if not user_input:
-                    print("No clear speech detected. Continuing to listen...")
+                    unclear_count += 1
+                    if unclear_count == 1 or unclear_count % 5 == 0:
+                        print(f"No clear speech detected ({unclear_count}). Continuing to listen...")
                     continue
+                unclear_count = 0
                 if should_exit(user_input):
                     say("Görüşürüz.")
                     break
